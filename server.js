@@ -25,7 +25,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'https://raw.githubusercontent.com', 'https://avatars.githubusercontent.com'],
@@ -41,16 +41,17 @@ app.use(
   })
 );
 
-// CORS configuration - same origin or specified origin
+// CORS configuration - allow same origin by default, or explicitly configured origins
 const allowedOrigins = process.env.ALLOWED_ORIGIN 
-  ? process.env.ALLOWED_ORIGIN.split(',') 
-  : ['*'];
+  ? process.env.ALLOWED_ORIGIN.split(',').map((s) => s.trim()) 
+  : [];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, same-origin)
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (e.g. same-origin, curl, mobile requests)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
         return callback(null, true);
       }
       return callback(new Error('Blocked by CORS policy'));
@@ -63,10 +64,10 @@ app.use(
 app.use(express.json({ limit: '50kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 
-// Global Rate Limiting
+// Global Rate Limiting: 300 requests per 15 minutes per IP
 const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 300, // Max 300 requests per 15 mins per IP
+  windowMs: 15 * 60 * 1000,
+  max: 300,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests from this IP. Please try again later.' },
@@ -90,7 +91,13 @@ function isValidEmail(email) {
 
 function sanitizeText(str) {
   if (typeof str !== 'string') return '';
-  return str.replace(/[<>]/g, '').trim();
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .trim();
 }
 
 // Health Check Endpoint
@@ -128,27 +135,41 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     const sanitizedName = sanitizeText(name);
     const sanitizedEmail = email.trim().toLowerCase();
     const sanitizedSubject = sanitizeText(subject || 'Portfolio Inquiry');
-    const sanitizedMessage = sanitizeText(message);
+    const rawMessage = message.trim();
 
-    // Email Delivery Logic
-    // If SMTP credentials exist in environment variables, dispatch using Nodemailer
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT || '587', 10),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
+    // Check if SMTP configuration is available
+    const hasSmtpConfig = Boolean(
+      process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS
+    );
+
+    if (!hasSmtpConfig) {
+      // Prompt requirement: If SMTP is NOT configured, do NOT pretend the message was sent.
+      // Return a clear 503 service-unavailable response and log safe diagnostics server-side.
+      console.warn('[Contact Service] SMTP credentials not configured in environment. Rejecting submission with 503.');
+      return res.status(503).json({
+        error: 'Direct contact messaging is currently offline. Please email Iqra directly at iqra05.azam@gmail.com',
       });
+    }
 
-      await transporter.sendMail({
-        from: `"${sanitizedName} via Portfolio" <${process.env.SMTP_USER}>`,
-        replyTo: sanitizedEmail,
-        to: RECIPIENT_EMAIL,
-        subject: `[Portfolio Contact] ${sanitizedSubject} - ${sanitizedName}`,
-        text: `New contact submission from portfolio website:
+    // If SMTP is configured, dispatch using Nodemailer
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT || '587', 10),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"${sanitizedName} via Portfolio" <${process.env.SMTP_USER}>`,
+      replyTo: sanitizedEmail,
+      to: RECIPIENT_EMAIL,
+      subject: `[Portfolio Contact] ${sanitizedSubject} - ${sanitizedName}`,
+      text: `New contact submission from portfolio website:
 
 Name: ${sanitizedName}
 Email: ${sanitizedEmail}
@@ -156,26 +177,11 @@ Subject: ${sanitizedSubject}
 Timestamp: ${new Date().toISOString()}
 
 Message:
-${sanitizedMessage}
+${rawMessage}
 `,
-      });
+    });
 
-      return res.status(200).json({ success: true, message: 'Message sent successfully.' });
-    } else {
-      // Fallback for development or when SMTP is not configured yet on Render
-      console.log('--- [Simulated Contact Submission] ---');
-      console.log(`From: ${sanitizedName} <${sanitizedEmail}>`);
-      console.log(`Subject: ${sanitizedSubject}`);
-      console.log(`Message Length: ${sanitizedMessage.length} chars`);
-      console.log('Destination: ' + RECIPIENT_EMAIL);
-      console.log('Note: To enable live SMTP delivery, configure SMTP_HOST, SMTP_USER, and SMTP_PASS in Render environment variables.');
-      console.log('--------------------------------------');
-
-      return res.status(200).json({
-        success: true,
-        message: 'Message received and logged successfully.',
-      });
-    }
+    return res.status(200).json({ success: true, message: 'Message sent successfully.' });
   } catch (error) {
     // Production errors NEVER leak internal stack traces or environment paths
     console.error('Contact handler error:', error.message || 'Internal failure');

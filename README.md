@@ -88,7 +88,7 @@ npm install
 ```bash
 cp .env.example .env
 ```
-*(If SMTP is not configured, the contact form automatically logs submissions in simulated mode without throwing errors).*
+*(If SMTP credentials are not configured, `/api/contact` returns HTTP 503 Service Unavailable directing the user to email Iqra directly at `iqra05.azam@gmail.com`, preventing false confirmation of delivery).*
 
 ### 3. Run Development Server
 ```bash

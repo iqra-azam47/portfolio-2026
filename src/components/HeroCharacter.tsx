@@ -8,8 +8,11 @@ export const HeroCharacter: React.FC = () => {
   const characterRef = useRef<HTMLDivElement>(null);
   const speechTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Smooth mouse tracking for eyes and gentle head tilt
+  // Smooth mouse tracking for eyes and gentle head tilt (disabled if reduced motion preferred)
   useEffect(() => {
+    const mediaQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mediaQuery && mediaQuery.matches) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       if (!characterRef.current) return;
       const rect = characterRef.current.getBoundingClientRect();
@@ -34,10 +37,10 @@ export const HeroCharacter: React.FC = () => {
     setIsInteracting(true);
     const messages = [
       "Building practical systems! 🚀",
-      "No price hallucinations here! ☕",
       "Deterministic logic + AI tools ✨",
-      "Exploring secure backend systems 🛡️",
-      "PUGC final-year CS in action! 💻"
+      "Zero-trust state enforcement 🛡️",
+      "CS Undergrad • Building & Exploring 💻",
+      "Real ML classifiers over prompt wrappers ⚡",
     ];
     const randomMsg = messages[Math.floor(Math.random() * messages.length)];
     setSpeechBubble(randomMsg);
@@ -89,11 +92,11 @@ export const HeroCharacter: React.FC = () => {
         </div>
       </div>
 
-      {/* Badge 3: Terminal Status */}
+      {/* Badge 3: Telemetry Stream Status */}
       <div className="absolute top-1/2 -right-3 -translate-y-1/2 z-20 hidden sm:flex">
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0b0e18]/90 border border-slate-700/60 backdrop-blur-md shadow-lg text-[11px] font-mono text-slate-300">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0b0e18]/85 border border-slate-700/50 backdrop-blur-md shadow-sm text-[10px] font-mono text-slate-300">
           <Terminal className="w-3 h-3 text-emerald-400" />
-          <span>fastapi :8000</span>
+          <span>Telemetry : Active</span>
         </div>
       </div>
 
@@ -192,9 +195,9 @@ export const HeroCharacter: React.FC = () => {
             {/* Jacket Center Zip & Neon Light Line */}
             <line x1="200" y1="325" x2="200" y2="395" stroke="#06b6d4" strokeWidth="2.5" strokeDasharray="4 2" />
 
-            {/* PUGC Minimal Cyber Badge */}
-            <rect x="145" y="325" width="22" height="12" rx="3" fill="#0f1322" stroke="#a855f7" strokeWidth="1" />
-            <text x="156" y="334" fill="#38bdf8" fontSize="6" fontFamily="var(--font-mono)" textAnchor="middle" fontWeight="bold">PUGC</text>
+            {/* Neutral Technical Badge */}
+            <rect x="142" y="325" width="28" height="12" rx="3" fill="#0f1322" stroke="#a855f7" strokeWidth="1" />
+            <text x="156" y="334" fill="#38bdf8" fontSize="5.5" fontFamily="var(--font-mono)" textAnchor="middle" fontWeight="bold">SYS // 01</text>
 
             {/* Inner Shirt / Collar */}
             <path d="M 172 278 L 200 308 L 228 278 Z" fill="#0c0e18" />

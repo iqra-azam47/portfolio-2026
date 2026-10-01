@@ -232,7 +232,7 @@ export const PROJECTS: Project[] = [
     title: 'Plate to Perk',
     tagline: 'Applied AI & Behavioral Incentive Initiative Tackling Plate Food Waste',
     description: 'An applied social-impact initiative developed during the Amal Academy Fellowship to reduce leftover food waste in Pakistan. The platform utilizes AI image analysis to verify cleaned plates and rewards mindful diners with discount perks from partner restaurants.',
-    role: 'Team Project',
+    role: 'Team Project — Amal Academy Fellowship',
     categories: ['social-impact', 'ai-ml'],
     isDeployed: true,
     isFeatured: false,

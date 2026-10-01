@@ -310,9 +310,31 @@ export const Contact: React.FC = () => {
 
                   {/* Error Notification */}
                   {status === 'error' && (
-                    <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-300 flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{errorMessage}</span>
+                    <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-300 space-y-2 animate-in fade-in duration-200">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                        <span className="font-medium">{errorMessage}</span>
+                      </div>
+                      <div className="pt-2 border-t border-rose-500/20 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-slate-300 text-[11px]">{PERSONAL_INFO.email}</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCopyEmail}
+                            className="px-2.5 py-1 rounded-lg bg-rose-900/50 hover:bg-rose-900 text-rose-200 text-[11px] font-mono flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            {copiedEmail ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                            <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                          </button>
+                          <a
+                            href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(formData.message)}`}
+                            className="px-2.5 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 text-[11px] font-mono flex items-center gap-1 transition-colors"
+                          >
+                            <Mail className="w-3 h-3" />
+                            <span>Open Mail Client</span>
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   )}
 

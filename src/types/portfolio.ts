@@ -10,7 +10,7 @@ export interface Project {
   title: string;
   tagline: string;
   description: string;
-  role: 'Solo Project' | 'Team Project';
+  role: 'Solo Project' | 'Team Project' | 'Team Project — Amal Academy Fellowship';
   categories: ProjectCategory[];
   technologies: ProjectTechnology[];
   githubUrl: string;
