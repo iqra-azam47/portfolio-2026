@@ -36,7 +36,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#08090e] text-slate-100 flex flex-col selection:bg-purple-600/30 selection:text-cyan-200">
+    <div className="min-h-screen bg-[#08090e] text-slate-100 flex flex-col selection:bg-purple-600/30 selection:text-cyan-200 overflow-x-hidden">
       
       {/* Accessible Skip Link */}
       <a

@@ -102,9 +102,9 @@ export const HeroCharacter: React.FC = () => {
 
       {/* Interactive Speech Bubble */}
       {speechBubble && (
-        <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-30 animate-bounce duration-300">
-          <div className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-900/90 to-cyan-950/90 border border-purple-400/60 backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium text-white flex items-center gap-2 whitespace-nowrap">
-            <Sparkles className="w-3.5 h-3.5 text-yellow-300 animate-spin" />
+        <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-30 animate-bounce duration-300 w-max max-w-[calc(100vw-32px)] sm:max-w-md">
+          <div className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-900/90 to-cyan-950/90 border border-purple-400/60 backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2 text-center">
+            <Sparkles className="w-3.5 h-3.5 text-yellow-300 animate-spin shrink-0" />
             <span>{speechBubble}</span>
             <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 border-solid border-t-purple-800 border-t-8 border-x-transparent border-x-8 border-b-0" />
           </div>

@@ -15,8 +15,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenCaseStu
       
       {/* Top Meta Bar */}
       <div>
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-md bg-[#161a2b] border border-slate-700/60 text-[11px] font-mono text-purple-300 font-medium">
               {project.role}
             </span>
